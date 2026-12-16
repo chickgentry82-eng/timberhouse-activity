@@ -26,6 +26,23 @@ def request(service, url, method="GET", headers=None, payload=None):
         raise SystemExit(f"{service} returned no readable response.") from None
 
 
+def roblox_usernames(employee_ids):
+    response = request(
+        "Roblox Users",
+        "https://users.roblox.com/v1/users",
+        method="POST",
+        headers={"Content-Type": "application/json"},
+        payload={"userIds": [int(employee_id) for employee_id in employee_ids]},
+    )
+    if not isinstance(response, dict) or not isinstance(response.get("data"), list):
+        raise SystemExit("Roblox Users returned an unexpected response.")
+    usernames = {}
+    for user in response["data"]:
+        if isinstance(user, dict) and type(user.get("id")) is int and isinstance(user.get("name"), str):
+            usernames[str(user["id"])] = user["name"]
+    return usernames
+
+
 def report(records):
     if not isinstance(records, dict):
         raise SystemExit("Unexpected shift ledger format.")
@@ -39,9 +56,11 @@ def report(records):
             ranks.append((seconds, employee))
     ranks.sort(key=lambda row: (-row[0], row[1]))
     lines = ["**Timberhouse | Most active employees**", "All-time saved shift hours"]
+    usernames = roblox_usernames([employee for _, employee in ranks[:10]]) if ranks else {}
     for index, (seconds, employee) in enumerate(ranks[:10], 1):
         hours, minutes = divmod(seconds // 60, 60)
-        lines.append(f"{index}. Employee #{employee} — {hours}h {minutes:02}m")
+        name = usernames.get(employee, f"Roblox user #{employee}")
+        lines.append(f"{index}. {name} (#{employee}) — {hours}h {minutes:02}m")
     if not ranks:
         lines.append("No completed or checkpointed shift time yet.")
     return "\n".join(lines)

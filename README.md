@@ -1,6 +1,6 @@
 # Timberhouse staff activity in Discord
 
-The report ranks the top 10 employee numbers by all-time saved clocked-in time. It omits Roblox usernames, Discord identities, and pay. In the Back Room, the owner can also view Staff Activity at any time.
+The report ranks the top 10 employee numbers by all-time saved clocked-in time and looks up their Roblox usernames from their account IDs. It omits Discord identities and pay; the shift ledger does not contain Discord names. In the Back Room, the owner can also view Staff Activity at any time.
 
 1. Install and publish the Timberhouse Time Clock update. Issue an employee card and complete a shift in a published server to create the ledger.
 2. In Roblox Creator Dashboard, create an Open Cloud API key restricted to this experience, with Data Stores Read Entry access. Use the experience's **universe ID**.
