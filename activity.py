@@ -69,15 +69,19 @@ def main():
     query = urlencode({"datastoreName": "TimberhouseShiftLedger1", "entryKey": "ledger"})
     url = f"https://apis.roblox.com/datastores/v1/universes/{universe}/standard-datastores/datastore/entries/entry?{query}"
     shift_data = request("Roblox Open Cloud", url, headers={"x-api-key": key})
-    content = report(shift_data)
+    role_mention = f"<@&{ceo_role_id}>"
+    payload = {
+        "content": f"{role_mention}\n{report(shift_data)}",
+        "allowed_mentions": {"parse": [], "roles": [ceo_role_id]},
+    }
     headers = {"Content-Type": "application/json", "User-Agent": "TimberhouseActivity/1.0"}
     if args.create:
-        result = request("Discord", webhook + "?wait=true", "POST", headers, {"content": content})
+        result = request("Discord", webhook + "?wait=true", "POST", headers, payload)
         print("Set DISCORD_MESSAGE_ID to", result["id"])
     else:
-        request("Discord", webhook + "/messages/" + message_id, "PATCH", headers, {"content": content})
+        request("Discord", webhook + "/messages/" + message_id, "PATCH", headers, payload)
         request("Discord", webhook + "?wait=true", "POST", headers, {
-            "content": f"<@&{ceo_role_id}> The daily staff activity report has been updated.",
+            "content": f"{role_mention} The daily staff activity report has been updated.",
             "allowed_mentions": {"parse": [], "roles": [ceo_role_id]},
         })
         print("Updated the Timberhouse activity message.")
