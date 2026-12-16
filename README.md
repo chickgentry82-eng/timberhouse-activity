@@ -15,6 +15,6 @@ The report ranks the top 10 employee numbers by all-time saved clocked-in time. 
 | DISCORD_MESSAGE_ID | Variable | Set after the first run |
 
 5. In **Actions → Timberhouse staff activity → Run workflow**, enable **Create the Discord message for first-time setup** once. Open the run log and set `DISCORD_MESSAGE_ID` to the ID it prints.
-6. Run the workflow again with that box unchecked to verify the edit. Scheduled runs update the same message and post a daily notification pinging the CEO role at 00:23 UTC on GitHub's runners, including when your PC is off.
+6. Run the workflow again with that box unchecked to verify the edit. Scheduled runs update the same message and post a notification pinging the CEO role every six hours at :23 UTC on GitHub's runners, including when your PC is off.
 
 Treat both secret values like passwords. The Python script can also run on any always-on host with Python 3, using the same five environment variables and `python3 activity.py`. For the first run on that host, use `python3 activity.py --create`.
