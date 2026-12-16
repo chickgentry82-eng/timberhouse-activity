@@ -68,7 +68,9 @@ def main():
     shift_data = request("Roblox Open Cloud", url, headers={"x-api-key": key})
     payload = {"content": report(shift_data), "allowed_mentions": {"parse": []}}
     result = request("Discord", webhook + ("?wait=true" if args.create else "/messages/" + message_id),
-                     "POST" if args.create else "PATCH", {"Content-Type": "application/json"}, payload)
+                     "POST" if args.create else "PATCH",
+{"Content-Type": "application/json", "User-Agent": "TimberhouseActivity/1.0"},
+payload)
     if args.create:
         print("Set DISCORD_MESSAGE_ID to", result["id"])
     else:
