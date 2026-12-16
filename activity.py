@@ -55,10 +55,13 @@ def main():
     key = os.environ.get("ROBLOX_OPEN_CLOUD_KEY", "")
     webhook = os.environ.get("DISCORD_WEBHOOK_URL", "")
     message_id = os.environ.get("DISCORD_MESSAGE_ID", "")
+    ceo_role_id = os.environ.get("DISCORD_CEO_ROLE_ID", "")
     if not re.fullmatch(r"[0-9]+", universe) or not key:
         raise SystemExit("Set the Roblox universe ID and read-only Open Cloud key.")
     if not re.fullmatch(r"https://discord\.com/api/webhooks/[0-9]+/[\w-]+", webhook, re.ASCII):
         raise SystemExit("Set the Discord channel webhook URL.")
+    if not re.fullmatch(r"[0-9]+", ceo_role_id):
+        raise SystemExit("Set the Discord CEO role ID.")
     if args.create and message_id:
         raise SystemExit("Clear DISCORD_MESSAGE_ID before intentionally creating a new message.")
     if not args.create and not re.fullmatch(r"[0-9]+", message_id):
@@ -66,14 +69,17 @@ def main():
     query = urlencode({"datastoreName": "TimberhouseShiftLedger1", "entryKey": "ledger"})
     url = f"https://apis.roblox.com/datastores/v1/universes/{universe}/standard-datastores/datastore/entries/entry?{query}"
     shift_data = request("Roblox Open Cloud", url, headers={"x-api-key": key})
-    payload = {"content": report(shift_data), "allowed_mentions": {"parse": []}}
-    result = request("Discord", webhook + ("?wait=true" if args.create else "/messages/" + message_id),
-                     "POST" if args.create else "PATCH",
-{"Content-Type": "application/json", "User-Agent": "TimberhouseActivity/1.0"},
-payload)
+    content = report(shift_data)
+    headers = {"Content-Type": "application/json", "User-Agent": "TimberhouseActivity/1.0"}
     if args.create:
+        result = request("Discord", webhook + "?wait=true", "POST", headers, {"content": content})
         print("Set DISCORD_MESSAGE_ID to", result["id"])
     else:
+        request("Discord", webhook + "/messages/" + message_id, "PATCH", headers, {"content": content})
+        request("Discord", webhook + "?wait=true", "POST", headers, {
+            "content": f"<@&{ceo_role_id}> The daily staff activity report has been updated.",
+            "allowed_mentions": {"parse": [], "roles": [ceo_role_id]},
+        })
         print("Updated the Timberhouse activity message.")
 
 

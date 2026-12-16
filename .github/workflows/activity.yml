@@ -2,7 +2,7 @@ name: Timberhouse staff activity
 
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 0 * * *'
   workflow_dispatch:
     inputs:
       create:
@@ -30,6 +30,7 @@ jobs:
           ROBLOX_OPEN_CLOUD_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_MESSAGE_ID: ${{ vars.DISCORD_MESSAGE_ID }}
+          DISCORD_CEO_ROLE_ID: "1580411827182108782"
           CREATE_MESSAGE: ${{ inputs.create }}
         run: |
           if [ "$CREATE_MESSAGE" = true ]; then
