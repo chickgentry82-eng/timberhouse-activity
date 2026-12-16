@@ -1,4 +1,5 @@
 name: Timberhouse staff activity
+
 on:
   schedule:
     - cron: '23 */6 * * *'
@@ -8,23 +9,27 @@ on:
         description: Create the Discord message for first-time setup
         type: boolean
         default: false
+
 permissions:
   contents: read
+
 concurrency:
   group: timberhouse-discord
   cancel-in-progress: false
+
 jobs:
   report:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
+
       - name: Update staff leaderboard
         env:
-          ROBLOX_UNIVERSE_ID: ${{ vars.ROBLOX_UNIVERSE_ID }}
-          DISCORD_MESSAGE_ID: ${{ vars.DISCORD_MESSAGE_ID }}
+          ROBLOX_UNIVERSE_ID: "PASTE_YOUR_UNIVERSE_ID_HERE"
           ROBLOX_OPEN_CLOUD_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_KEY }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_MESSAGE_ID: ${{ vars.DISCORD_MESSAGE_ID }}
           CREATE_MESSAGE: ${{ inputs.create }}
         run: |
           if [ "$CREATE_MESSAGE" = true ]; then
@@ -32,5 +37,5 @@ jobs:
           elif [ -n "$DISCORD_MESSAGE_ID" ]; then
             python3 activity.py
           else
-            echo 'Create the Discord message and set DISCORD_MESSAGE_ID to enable scheduled updates.'
+            echo 'Run this workflow with Create checked, then save the printed ID as DISCORD_MESSAGE_ID.'
           fi
