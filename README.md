@@ -12,9 +12,9 @@ The report ranks the top 10 employee numbers by all-time saved clocked-in time. 
 | ROBLOX_UNIVERSE_ID | Variable | Your experience's universe ID |
 | ROBLOX_OPEN_CLOUD_KEY | Secret | Your read-only Open Cloud key |
 | DISCORD_WEBHOOK_URL | Secret | The Discord channel webhook URL |
-| DISCORD_MESSAGE_ID | Variable | Set after the first run |
+| DISCORD_MESSAGE_ID | Variable | Existing activity-board message ID, used once to replace the old board |
 
-5. In **Actions → Timberhouse staff activity → Run workflow**, enable **Create the Discord message for first-time setup** once. Open the run log and set `DISCORD_MESSAGE_ID` to the ID it prints.
-6. Run the workflow again with that box unchecked to verify the edit. Scheduled runs update the same message and post a notification pinging the CEO role every six hours at :23 UTC on GitHub's runners, including when your PC is off.
+5. After setup, run the workflow once with the box unchecked. It creates a new board, replaces the existing board identified by `DISCORD_MESSAGE_ID`, and saves comparison state in the workflow cache.
+6. Scheduled runs check the saved ledger every five minutes. When a saved total changes, they post a fresh board and delete only the previous board created by this webhook. The CEO role is pinged only when an employee crosses a whole-hour milestone (1, 2, 3 hours, etc.); ordinary data updates do not ping. Checks can be delayed by GitHub Actions, and changes are visible only after Roblox saves them to the ledger.
 
-Treat both secret values like passwords. The Python script can also run on any always-on host with Python 3, using the same five environment variables and `python3 activity.py`. For the first run on that host, use `python3 activity.py --create`.
+Treat both secret values like passwords. The Python script can also run on any always-on host with Python 3, using the same environment variables and `python3 activity.py`. For a forced fresh board, use `python3 activity.py --create`.
